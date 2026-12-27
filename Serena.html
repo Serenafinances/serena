@@ -552,14 +552,14 @@ const PLANS={
  medio:{name:"Medio",price:0,features:["Todo lo de Básica","Dividendos y avisos de pagos","Objetivos con fecha y cuánto apartar","Deudas: debo / me deben","Exportar a Excel y copia de seguridad"]},
  pro:{name:"Pro",price:0,features:["Todo lo de Medio","Varias carteras","Divisas con tu propio cambio","Actualizar precios de una vez","Importar CSV de Trade Republic con dividendos","Cuenta en la nube y sincronización"]}
 };
-const DISCOUNT_CODES={"S3R3NA-100-ORO":100};
+const DISCOUNT_CODES={"S3R3NA-100-ORO":{pct:100,plan:"pro"},"M3D10-30-PLATA":{pct:30,plan:"medio"}};
 function currentPlan(){return S.plan||"pro"}
 function planSection(){const cur=currentPlan(),disc=S.discount||0;
  return `<section><h2>Tu plan</h2><p class="muted">Plan actual: <b>${PLANS[cur].name}</b> · ${disc?`Código aplicado: ${disc}% de descuento · `:""}Precio ahora: <b>0,00 €</b></p>
  <label>Código descuento<input id="discCode" placeholder="Escribe tu código" style="text-transform:uppercase"></label>
  <div class="chips"><button onclick="redeemCode()">Canjear código</button><button onclick="showPlans()">Cambiar plan</button></div></section>`}
 function redeemCode(){const code=($("discCode").value||"").trim().toUpperCase();
- if(DISCOUNT_CODES[code]){S.discount=DISCOUNT_CODES[code];S.discountCode=code;save(`Código canjeado: ${S.discount}% de descuento.`)}
+ if(DISCOUNT_CODES[code]){S.discount=DISCOUNT_CODES[code].pct;S.discountCode=code;S.plan=DISCOUNT_CODES[code].plan;save(`Código canjeado: ${S.discount}% en el plan ${PLANS[S.plan].name}.`)}
  else toast("Ese código no es válido.")}
 function showPlans(){const cur=currentPlan();
  const html=`<div id="planModal" style="position:fixed;inset:0;background:rgba(5,8,18,.72);z-index:99;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)this.remove()">
