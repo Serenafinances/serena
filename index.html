@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Serena — tu cartera, en orden</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"))</script>
 <style>
 :root{--bg:#f4f4f6;--surface:#fff;--surface2:#f7f5f0;--text:#14161f;--dim:#6b6f7d;--border:#e6e2d8;--accent:#8c6f3e;--gold:#d8be8a;--navy:#141926;--green:#3e7c4f;--rose:#b5445e}
 
@@ -233,7 +231,7 @@ function avisos(t){const d=D(),now=new Date(),out=[];
     const diff=Math.round((new Date(x.dueOn+"T00:00:00")-new Date(now.toDateString()))/86400000);
     if(diff<=7)out.push(`${x.direction==="owe_me"?"Te deben":"Debes"} ${eur(x.amountCents)} · ${esc(x.name)} ${diff<0?"vencía el "+fmtDate(x.dueOn):diff===0?"vence hoy":"vence en "+diff+" días"}`)}
   for(const a of d.accounts){const exp=d.flows.filter(f=>f.accountId===a.id&&f.flowType==="expense"&&f.active!==false&&!(f.paidUntil&&f.paidUntil>=now.toISOString().slice(0,7))).reduce((s,f)=>{let diff=f.dayOfMonth?f.dayOfMonth-now.getDate():0;if(diff<0)diff+=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();let soon=f.dayOfMonth&&diff<=30;return s+(f.periodicity&&f.periodicity!=="monthly"?(soon?f.amountCents:0):f.amountCents)},0);
-    if(exp>a.balanceCents)out.unshift(`⚠ ${esc(a.name)}: tienes ${money(a.balanceCents,accCur(a))} y cargos próximos de ${eur(exp)}, te faltan ${eur(exp-a.balanceCents)}`)}
+    if(exp>0&&exp>a.balanceCents)out.unshift(`⚠ ${esc(a.name)}: tienes ${money(a.balanceCents,accCur(a))} y cargos próximos de ${money(exp,accCur(a))}, te faltan ${money(exp-a.balanceCents,accCur(a))}`)}
   return out}
 function viewResumen(){const d=D(),t=totals(),pnl=t.invested-t.cost;
   const share=t.patrimonio>0?Math.round(t.invested/t.patrimonio*100):0;
